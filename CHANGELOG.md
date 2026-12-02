@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.8.0 (2026-12-02)
+
+- The box says "Tracking data not updated since ..." when the collector has not updated the data for an hour
+  (`relay_tracking_stale_after`), instead of "pending" with the relay blamed for it.
+- `ALERT_CMD`: command run after `ALERT_AFTER` failed runs in a row (3), and once when the collector works again.
+- The collector exits with 1 when the relay could not be read or the data not written; it used to exit with 0.
+- Lettermint, Mailjet, SendGrid: an answer that could not be understood is no longer stored as "no events".
+- README: troubleshooting.
+
 ## 2.7.1 (2026-11-27)
 
 - Lettermint: the metadata cache `lm.meta` was never saved when the last listed message was not ours, so every message

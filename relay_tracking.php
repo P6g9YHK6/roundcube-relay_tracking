@@ -14,7 +14,7 @@
  *   <relay_tracking_dir>/<relay>/archive/      events older than events.json's window, one file per Message-ID hash
  *
  * When viewing a SENT mail from an identity on a relay's domain, a "Delivery tracking" box shows each recipient's
- * events, with the IP address on hover when the collector includes it (off by default).
+ * events, with the IP addresses in the timeline when the collector includes them (off by default).
  *
  * SELF TRACKING (relay_tracking_self, off by default): when sending, the plugin itself adds an open pixel and
  * rewrites the links of the HTML part to Roundcube (?_task=relay_tracking), which records the hits in its database
@@ -66,7 +66,7 @@ class relay_tracking extends rcube_plugin
         return [
             'name' => 'relay_tracking',
             'vendor' => 'p6g9yhk6',
-            'version' => '2.7.1',
+            'version' => '2.8.0',
             'license' => 'GPL-3.0-or-later',
             'uri' => 'https://github.com/P6g9YHK6/roundcube-relay_tracking',
         ];
@@ -351,6 +351,9 @@ class relay_tracking extends rcube_plugin
             : max((int) ($events['since'] ?? 0), $generated - $days * 86400);
         $wait = (int) $this->rc->config->get('relay_tracking_untracked_after', 86400);
         $none = empty($per) && empty($all);
+        // the collector rewrites events.json on every run: an old one means it no longer runs or keeps failing
+        $stale_after = (int) $this->rc->config->get('relay_tracking_stale_after', 3600);
+        $stale = $relay && $generated && $stale_after > 0 && time() - $generated > $stale_after;
         $expired = $none && $h->timestamp && $h->timestamp < $since;
         // every event date formatted by Roundcube itself: the user's date/time format, "pretty dates" and timezone
         $dates = [];
@@ -378,8 +381,10 @@ class relay_tracking extends rcube_plugin
             'dates' => (object) $dates,
             'known' => !$none,
             'expired' => $expired,
+            // date of the last update when the collector has stopped updating, '' otherwise
+            'stale' => $stale ? $this->rc->format_date(new DateTime('@' . $generated)) : '',
             // unknown to the relay long after sending: sent before the relay was in use or through another relay.
-            // Before that delay: "pending" (Brevo publishes events up to ~1 h 20 after sending)
+            // Before that delay: "pending" (Brevo publishes events up to 1-2 h after sending)
             'untracked' => $none && !$expired && $h->timestamp && $generated > $h->timestamp + $wait,
             'days' => $since && $generated ? max(1, (int) floor(($generated - $since) / 86400)) : $days,
         ]);

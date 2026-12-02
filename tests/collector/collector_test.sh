@@ -95,6 +95,31 @@ run; check 'KEEP_DAYS drops older archived events' '0' "$(wc -l < "$A")"
 conf 'KEEP_DAYS=forever'
 check 'refuses a KEEP_DAYS that is not a number' '1' "$(bash "$C/relay-collector.sh" "$T/c.conf" 2>/dev/null; echo $?)"
 
+# failures: exit status, one alert after ALERT_AFTER runs, one when it works again
+before=$(md5sum < "$E")
+failing(){ conf "FIXTURE_EVENTS=$T/nowhere" 'ALERT_AFTER=2' "ALERT_CMD='echo \"\$1\" >> $T/alerts'"; }
+failing
+DRY_RUN=1 bash "$C/relay-collector.sh" "$T/c.conf" >/dev/null 2>&1
+check 'a dry run is not counted' 'no' "$([ -f "$T/state/.failures" ] && echo yes || echo no)"
+run; check 'relay not read: exit status 1' '1' "$?"
+check 'no alert on the first failure' 'no' "$([ -f "$T/alerts" ] && echo yes || echo no)"
+run; run
+check 'one alert after ALERT_AFTER failures' '1' "$(grep -c '2 failed runs in a row' "$T/alerts")"
+check 'one alert only' '1' "$(wc -l < "$T/alerts")"
+check 'data untouched by failed runs' "$before" "$(md5sum < "$E")"
+mv "$T/key" "$T/key.moved"
+run; check 'missing key: exit status 1' '1' "$?"
+mv "$T/key.moved" "$T/key"
+conf 'ALERT_AFTER=2' "ALERT_CMD='echo \"\$1\" >> $T/alerts'"
+run; check 'works again: exit status 0' '0' "$?"
+check 'told once when it works again' 'relay-collector fixture: working again' "$(tail -n 1 "$T/alerts")"
+run; check 'nothing more afterwards' '2' "$(wc -l < "$T/alerts")"
+failing; sed -i "s#^ALERT_CMD=.*#ALERT_CMD=false#" "$T/c.conf"
+run; run; check 'a failed alert is tried again' 'no' "$([ -f "$T/state/.alerted" ] && echo yes || echo no)"
+failing; run; check 'alert sent by a later run' '3' "$(wc -l < "$T/alerts")"
+conf 'ALERT_AFTER=0'
+check 'refuses an ALERT_AFTER of 0' '1' "$(bash "$C/relay-collector.sh" "$T/c.conf" 2>/dev/null; echo $?)"
+
 chmod 666 "$T/c.conf"
 check 'refuses a settings file others can write' '1' "$(bash "$C/relay-collector.sh" "$T/c.conf" 2>/dev/null; echo $?)"
 

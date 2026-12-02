@@ -3,6 +3,7 @@
 $labels['track'] = 'Delivery tracking · $relay';
 $labels['waiting'] = 'Tracking pending: $relay has not published anything for this mail yet.';
 $labels['waiting_lag'] = '(usual delay: $lag)';
+$labels['stale'] = 'Tracking data not updated since $date.';
 $labels['untracked'] = 'No tracking: sent before $relay or through another relay';
 $labels['expired'] = 'History unavailable (older than $days days)';
 $labels['sum_delivered'] = 'Delivered $n/$t';

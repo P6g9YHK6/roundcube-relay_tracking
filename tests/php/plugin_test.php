@@ -125,6 +125,15 @@ $env = box(['relay_tracking_dir' => $dir]);
 check('relay only: own hits ignored when self tracking is off',
     count($env['recipients'][0]['events'] ?? []) === 2 && $env['recipients'][1]['events'] === []);
 
+// collector stopped: the date of the last update
+check('recent data is not stale', $env['stale'] === '', json_encode($env['stale']));
+$stopped = time() - 7200;
+file_put_contents($dir . '/brevo/events.json', json_encode(['generated' => $stopped, 'days' => 30, 'messages' => []]));
+$env = box(['relay_tracking_dir' => $dir]);
+check('data not updated for two hours is stale', $env['stale'] === gmdate('d.m.Y H:i', $stopped), json_encode($env['stale']));
+$env = box(['relay_tracking_dir' => $dir, 'relay_tracking_stale_after' => 0]);
+check('stale check turned off', $env['stale'] === '');
+
 // archive: events the relay no longer has, from the Message-ID's hash file (a repeated line counted once)
 file_put_contents($dir . '/brevo/events.json', json_encode(['generated' => time(), 'days' => 30, 'archive' => true,
     'since' => time() - 400 * 86400, 'messages' => [

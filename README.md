@@ -168,6 +168,7 @@ Roundcube's main config.
 | -------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
 | `relay_tracking_dir`             | `/var/roundcube/relays` | folder the collectors write to                                                             |
 | `relay_tracking_untracked_after` | `86400`                 | seconds without any event before a mail shows "no tracking" instead of pending             |
+| `relay_tracking_stale_after`     | `3600`                  | seconds without an update of the data before the box says so (`0`: never)                  |
 | `relay_tracking_show_ip`         | `true`                  | default of the preference "Show IP addresses"                                              |
 | `relay_tracking_show_owner`      | `true`                  | default of the preference "Show who the IP belongs to"                                     |
 | `relay_tracking_show_location`   | `true`                  | default of the preference "Show where the IP is"                                           |
@@ -198,12 +199,27 @@ Set in the settings file (see [the example](collectors/relay-collector.conf.exam
 | `EVENT_DAYS`   | what the relay keeps              | days of events read from the relay                                                                                               |
 | `KEEP_DAYS`    | `0`                               | days events are kept after the relay dropped them, in `archive/` (`0`: forever; at least `EVENT_DAYS`)                           |
 | `LAG`          | the relay's                       | publication delay shown while a mail is pending                                                                                  |
+| `ALERT_CMD`    | none                              | shell command run when the collector keeps failing and when it works again, message in `$1`                                      |
+| `ALERT_AFTER`  | `3`                               | failed runs in a row before `ALERT_CMD` is run                                                                                   |
 | `STATE_DIR`    | `/var/lib/relay-tracking-<relay>` | lock, caches, accumulated events, location data; keep it on persistent storage                                                   |
 
 Relay settings (region, project, queue...) are listed at the end of the example and in each driver's header.
 
 The config file is sourced as shell: it must belong to the user running the collector and not be writable by others,
 or the collector refuses to start.
+
+## Troubleshooting
+
+**Mails stay on "pending", or the box says "Tracking data not updated since ..."**: Roundcube only shows what the
+collector wrote, so look at the collector first.
+
+1. Run it by hand: `relay-collector.sh brevo.conf; echo $?`. It prints what is wrong and exits with 1.
+2. `key not readable`: `API_KEY_FILE` does not point to the key (moved, renamed, empty or not readable).
+3. `HTTP 401` or `403`: the relay refuses the key.
+4. No error: check that the cron job runs and that `events.json` in `RELAY_DIR` is recent.
+
+A run reads the whole window of most relays again, so what was missed comes back once it works. Set `ALERT_CMD` to be
+told when the collector keeps failing.
 
 ## Privacy
 

@@ -3,6 +3,7 @@
 $labels['track'] = 'Suivi d’envoi · $relay';
 $labels['waiting'] = 'Suivi en attente : $relay n’a encore rien publié pour ce mail.';
 $labels['waiting_lag'] = '(délai habituel : $lag)';
+$labels['stale'] = 'Données de suivi pas mises à jour depuis le $date.';
 $labels['untracked'] = 'Pas de suivi : mail parti avant $relay ou par un autre relais';
 $labels['expired'] = 'Historique non disponible (plus de $days jours)';
 $labels['sum_delivered'] = 'Délivré $n/$t';

@@ -50,8 +50,9 @@ r_fetch(){
                "opened": "opened", "clicked": "clicked", "spam_report": "spam", "unsubscribe": "unsubscribed",
                "group_unsubscribe": "unsubscribed"}[.event_name]
               // (if .event_name == "bounced" then (if .bounce_type == "soft" then "soft_bounce" else "hard_bounce" end) else "other" end)),
-          l: (if .event_name == "clicked" then (.url // "") else "" end), r: (.reason // "")}' "$WORK/sg.d" \
-      | mc_put "$id" "$st"
+          l: (if .event_name == "clicked" then (.url // "") else "" end), r: (.reason // "")}' "$WORK/sg.d" > "$WORK/sg.out" \
+      || { log "answer not understood for message $id"; continue; }
+    mc_put "$id" "$st" < "$WORK/sg.out"
   done < <(jq -r '[.id, .st] | @tsv' "$WORK/sg.list" | sort -u)
   mc_all >> "$EV"
 }

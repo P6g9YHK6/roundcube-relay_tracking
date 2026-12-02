@@ -305,8 +305,10 @@
                 ? fill(label('expired'), { days: data.days })
                 : data.untracked
                   ? fill(label('untracked'), { relay: data.name })
-                  : fill(label('waiting'), { relay: data.name }) +
-                    (data.lag ? ' ' + fill(label('waiting_lag'), { lag: data.lag }) : '');
+                  : data.stale
+                    ? fill(label('stale'), { date: data.stale })
+                    : fill(label('waiting'), { relay: data.name }) +
+                      (data.lag ? ' ' + fill(label('waiting_lag'), { lag: data.lag }) : '');
         } else if (data.self_only) {
             // one row for all the recipients: opens are counted, not the recipients who opened
             summary =
@@ -325,6 +327,9 @@
         box.appendChild(head);
 
         if (data.known) {
+            if (data.stale) {
+                body.appendChild(el('p', 'rt-note rt-stale', fill(label('stale'), { date: data.stale })));
+            }
             if (auto) {
                 body.appendChild(el('p', 'rt-note', '* ' + label('auto_open')));
             }

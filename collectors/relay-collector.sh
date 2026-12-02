@@ -70,6 +70,9 @@ IP_ASN="${IP_ASN:-1}"                         # 1 = network owner of each IP fro
 IP_LOOKUPS=200                                # new IP lookups per run at most (cached 30 days)
 IP_GEO="${IP_GEO:-0}"                         # 1 = location of each IP from DB-IP Lite data (needs INCLUDE_IP=1, xz)
 GEO_URL="${GEO_URL:-https://raw.githubusercontent.com/P6g9YHK6/roundcube-relay_tracking/geoip}"
+ALERT_CMD="${ALERT_CMD:-}"                    # shell command run when the collector keeps failing, the message is its $1
+ALERT_AFTER="${ALERT_AFTER:-3}"               # failed runs in a row before that
+[[ "$ALERT_AFTER" =~ ^[1-9][0-9]*$ ]] || { echo "ALERT_AFTER must be a number of runs" >&2; exit 1; }
 DRY="${DRY_RUN:-0}"
 
 R_HEADERS='{}'; R_LAG="a few minutes"
@@ -86,7 +89,35 @@ install -d -m 0700 "$STATE_DIR" || exit 1
 exec 9>"$STATE_DIR/.lock"
 flock -n 9 || exit 0
 WORK=$(mktemp -d "$STATE_DIR/.work.XXXXXX") || exit 1
-trap 'rm -rf "$WORK"' EXIT
+trap finish EXIT
+LAST_LOG=""
+# end of every run: exit status 1 when the relay could not be read or the data not written. After ALERT_AFTER failed
+# runs in a row ALERT_CMD is run once, and once more when a run succeeds again. A dry run counts for nothing
+finish(){
+  local rc=$? n=0
+  rm -rf "$WORK"
+  if [ "$DRY" != "1" ]; then
+    if [ "$rc" -eq 0 ]; then
+      if [ -f "$STATE_DIR/.alerted" ]; then
+        alert "relay-collector $RELAY: working again" && rm -f "$STATE_DIR/.alerted"
+      fi
+      rm -f "$STATE_DIR/.failures"
+    else
+      [ -s "$STATE_DIR/.failures" ] && read -r n < "$STATE_DIR/.failures"
+      [[ "$n" =~ ^[0-9]+$ ]] || n=0
+      n=$(( n + 1 )); echo "$n" > "$STATE_DIR/.failures"
+      if [ "$n" -ge "$ALERT_AFTER" ] && [ ! -f "$STATE_DIR/.alerted" ]; then
+        alert "relay-collector $RELAY: $n failed runs in a row. ${LAST_LOG:-exit status $rc}" && touch "$STATE_DIR/.alerted"
+      fi
+    fi
+  fi
+  exit "$rc"
+}
+# the message is $1 of ALERT_CMD; when it fails, the next run tries again
+alert(){
+  [ -n "$ALERT_CMD" ] || return 0
+  timeout 30 bash -c "$ALERT_CMD" relay-collector "$1" >/dev/null 2>&1 9>&- || { log "ALERT_CMD failed"; return 1; }
+}
 
 # Persistent data of the driver (accumulated events, per message cache, cursor) in $DATA; a dry run works on a copy
 DATA="$STATE_DIR/data"
@@ -100,7 +131,7 @@ else
 fi
 NOW=$(date +%s)
 WINDOW_START=$(( NOW - EVENT_DAYS * 86400 ))
-log(){ echo "[relay-collector $RELAY] $*" >&2; }
+log(){ LAST_LOG="$*"; echo "[relay-collector $RELAY] $*" >&2; }
 
 # ------------------------------------------------------------------ helpers for the drivers
 # curl settings holding the key: a 600 file read with -K, never the command line
@@ -410,7 +441,7 @@ archive(){
 }
 
 if [ "$EV_OK" = "1" ]; then
-  publish "$WORK/events.json" "$OUT/events.json"
+  publish "$WORK/events.json" "$OUT/events.json" || { log "not written: $OUT/events.json"; exit 1; }
   archive || { log "archive not written to $OUT/archive, run not saved"; exit 1; }
   # accumulated events, cursor and start, for the next run (a dry run only changes its copy)
   cp "$WORK/ev.norm" "$DATA/events.jsonl.tmp" && mv -f "$DATA/events.jsonl.tmp" "$DATA/events.jsonl"
@@ -426,4 +457,5 @@ if [ "$DRY" = "1" ]; then
     [ -f "$OUT/$f.json" ] && { echo "===== $f.json"; jq -c . "$OUT/$f.json" | mask | head -c 2000; echo; }
   done
 fi
+[ "$EV_OK" = "1" ] || exit 1   # relay not read, or its answer not understood: nothing was published
 exit 0

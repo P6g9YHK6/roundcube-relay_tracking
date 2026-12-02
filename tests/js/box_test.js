@@ -124,6 +124,22 @@ check(
 );
 check('pending box cannot open', doc.querySelector('.rt-head').disabled);
 
+// collector stopped: said instead of "pending", and as a note on a mail with events
+doc = render({ name: 'Brevo', lag: '1 h', known: false, stale: '27.11.2026 22:20', days: 30, recipients: [] });
+check(
+    'collector stopped, no events',
+    text(doc, '.rt-summary')[0] === 'Tracking data not updated since 27.11.2026 22:20.',
+    text(doc, '.rt-summary')[0],
+);
+doc = render({
+    name: 'Brevo',
+    known: true,
+    stale: '27.11.2026 22:20',
+    days: 30,
+    recipients: [{ email: 'a@x.test', events: [['2026-01-01T10:00:00Z', 'sent']] }],
+});
+check('collector stopped, note', text(doc, '.rt-stale')[0] === 'Tracking data not updated since 27.11.2026 22:20.');
+
 // Roundcube's own tracking only
 doc = render({
     name: 'Roundcube',

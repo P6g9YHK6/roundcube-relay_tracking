@@ -77,8 +77,9 @@ r_fetch(){
                     then "proxy_open" else "opened" end)
                  else "other" end)),
          l: (if .event == "clicked" then ($x.url // $x.destination_url // $x.link // "") else "" end),
-         r: ($x.reason // (if ($x.response|type) == "object" then $x.response.content else $x.response end) // ""), i: ($x.ip // "")}' "$WORK/lm.ev" \
-      | mc_put "$id" "$st"
+         r: ($x.reason // (if ($x.response|type) == "object" then $x.response.content else $x.response end) // ""), i: ($x.ip // "")}' "$WORK/lm.ev" > "$WORK/lm.out" \
+      || { log "answer not understood for message $id"; continue; }
+    mc_put "$id" "$st" < "$WORK/lm.out"
   done < <(jq -r '[.id, ((.status // "") + " " + (.status_changed_at // "")), .created_at] | @tsv' "$WORK/lm.ours")
   mc_all >> "$EV"
 }

@@ -41,6 +41,10 @@ STATE_DIR=/srv/relay-tracking/collector/state/brevo
 # Days events are kept once the relay has dropped them, in RELAY_DIR/archive (0: forever; at least EVENT_DAYS)
 #KEEP_DAYS=0
 
+# Command run once after ALERT_AFTER failed runs in a row, and once when a run succeeds again; the message is "$1"
+#ALERT_CMD='curl -sf -m 15 "https://gotify.example.org/message?token=..." --form-string "message=$1"'
+#ALERT_AFTER=3
+
 # ---------------------------------------------------------------- relay settings (only the chosen relay's)
 # Postmark: message stream used for SMTP
 #POSTMARK_STREAM=outbound

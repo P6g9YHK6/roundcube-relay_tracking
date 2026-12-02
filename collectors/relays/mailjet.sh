@@ -45,8 +45,9 @@ r_fetch(){
           t: ({"sent": "delivered", "opened": "opened", "clicked": "clicked", "blocked": "blocked", "unsub": "unsubscribed",
                "spam": "spam"}[.EventType]
               // (if .EventType == "bounced" then (if $msg.StatePermanent then "hard_bounce" else "soft_bounce" end) else "other" end)),
-          r: ([.State // "", .Comment // ""] | map(select(. != "")) | join(": "))})' "$WORK/mj.h" \
-      | mc_put "$id" "$st"
+          r: ([.State // "", .Comment // ""] | map(select(. != "")) | join(": "))})' "$WORK/mj.h" > "$WORK/mj.out" \
+      || { log "answer not understood for message $id"; continue; }
+    mc_put "$id" "$st" < "$WORK/mj.out"
   done < <(jq -r '[(.ID | tostring), (.Status // ""), (.ArrivedAt // "")] | @tsv' "$WORK/mj.list")
   mc_all >> "$EV"
 }
