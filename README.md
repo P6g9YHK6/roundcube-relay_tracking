@@ -1,5 +1,9 @@
 # relay_tracking: delivery tracking for Roundcube
 
+[![CI](https://github.com/P6g9YHK6/roundcube-relay_tracking/actions/workflows/ci.yml/badge.svg)](https://github.com/P6g9YHK6/roundcube-relay_tracking/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/p6g9yhk6/relay_tracking)](https://packagist.org/packages/p6g9yhk6/relay_tracking)
+[![License](https://img.shields.io/github/license/P6g9YHK6/roundcube-relay_tracking)](LICENSE)
+
 Roundcube plugin for mail sent through a **transactional SMTP relay** (Brevo, Postmark, Mailgun, SendGrid, Mailjet,
 Lettermint, SMTP2GO, Scaleway TEM, MailerSend, Amazon SES, Resend): every sent mail shows, per recipient, whether it
 was delivered, opened, clicked, bounced, reported as spam or unsubscribed. Without a relay, or next to one, Roundcube
@@ -300,6 +304,9 @@ A new relay needs only a driver: the contract is at the top of
 own too, e.g. `tests/collector/collector_test.sh` or `php tests/php/plugin_test.php`. The plugin is tested against
 small stand-ins for Roundcube's classes with a real SQLite database, the collector with a fixture relay driver and
 fixture DB-IP files. A daily job checks that the geoip branch is on DB-IP's latest release.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a
+vulnerability privately.
 
 ## License
 
