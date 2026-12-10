@@ -15,12 +15,25 @@ on:
 
 permissions:
   contents: write
+  # keepalive step below
+  actions: write
 
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      # GitHub disables scheduled workflows after 60 days without repository activity, which would stop this
+      # update and the daily geoip-fresh check. Enabling them through the API resets that timer without a commit.
+      - name: Keep scheduled workflows enabled
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in geoip.yml ci.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable"
+          done
 
       - name: Latest DB-IP release
         id: src
