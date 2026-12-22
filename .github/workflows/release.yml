@@ -1,0 +1,51 @@
+# Turns a version tag (2.9.0, pushed by scripts/release.sh) into a GitHub Release, with that version's section of the
+# CHANGELOG.md as the notes. Packagist reads the tag itself; ci.yml runs the release check on the same tag.
+name: release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to make a release for
+        required: true
+
+permissions:
+  contents: write
+
+# publishes: never cut short
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # git-cliff needs the full history and the tags to find the previous release
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Release check
+        run: scripts/check-release.sh "$TAG"
+
+      - name: Release notes
+        # the tag's section of CHANGELOG.md (written by git-cliff through scripts/release.sh)
+        run: |
+          awk -v v="$TAG" '$0 ~ "^## "v" " {p=1; next} /^## / {p=0} p' CHANGELOG.md > "$RUNNER_TEMP/changes.md"
+          # the easter egg's line opens every release (see the README's first and last lines)
+          { printf '*On your marks. Sent. Delivered.*\n'; cat "$RUNNER_TEMP/changes.md"; } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # titled "X.Y.Z (date)" with the tagged commit's date, as in CHANGELOG.md
+        run: |
+          date=$(TZ=Europe/Zurich git log -1 --format=%cd --date=format-local:%Y-%m-%d "$TAG")
+          gh release create "$TAG" --title "$TAG ($date)" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
