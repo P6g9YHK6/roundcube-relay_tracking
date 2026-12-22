@@ -87,6 +87,12 @@ html.dark-mode #rt-track {
     transform: rotate(180deg);
 }
 
+@media (prefers-reduced-motion: reduce) {
+    #rt-track .rt-head:not(:disabled):after {
+        transition: none;
+    }
+}
+
 #rt-track .rt-title {
     font-weight: 600;
     flex: none;

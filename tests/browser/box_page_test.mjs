@@ -117,6 +117,14 @@ try {
         check(name + ': no script error', !tab.errors.length, tab.errors.join('; '));
         await tab.close();
     }
+    // reduced motion: the arrow of the box turns without animation
+    tab = await open(fixtures.relay, 'light');
+    await tab.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    const motion = await tab.evaluate(
+        () => getComputedStyle(document.querySelector('#rt-track .rt-head'), '::after').transitionDuration,
+    );
+    check('nothing moves when the system asks for reduced motion', motion === '0s', motion);
+    await tab.close();
     reached = true;
 } finally {
     await browser.close();
