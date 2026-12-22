@@ -10,6 +10,11 @@ import puppeteer from 'puppeteer-core';
 export const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
+// Elastic's icon font is Font Awesome 5 Free under the name "Icons" (the box's head and location icons use it)
+const icons = fs
+    .readFileSync(path.join(root, 'node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2'))
+    .toString('base64');
+
 // labels as Roundcube hands them to the page (localization/en_US.inc)
 export function labels() {
     const out = {};
@@ -119,6 +124,7 @@ export function page(m, theme = 'light') {
 <meta charset="utf-8">
 <title>Offer 2027 - Roundcube Webmail</title>
 <style>
+  @font-face { font-family: 'Icons'; font-weight: 900; src: url(data:font/woff2;base64,${icons}) format('woff2'); }
   body { margin: 0; font: 14px/1.45 Roboto, "Segoe UI", system-ui, sans-serif;
          background: ${dark ? '#21292c' : '#fff'}; color: ${dark ? '#c5d1d3' : '#2c363a'}; }
   main { max-width: 1100px; padding: 1.25rem 1.5rem; }
