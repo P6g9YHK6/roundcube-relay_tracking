@@ -70,7 +70,8 @@ sed -i -E "s/('version' => ')[0-9.]+(')/\1$version\2/" relay_tracking.php
 # the new section goes under the "# Changelog" title, above the releases written by hand
 { head -n 2 CHANGELOG.md; echo "$section"; echo; tail -n +3 CHANGELOG.md; } > CHANGELOG.md.new
 mv CHANGELOG.md.new CHANGELOG.md
-npx --yes prettier@3.3.3 --write CHANGELOG.md >/dev/null
+[ -x node_modules/.bin/prettier ] || npm ci --no-audit --no-fund >/dev/null
+npx prettier --write CHANGELOG.md >/dev/null
 scripts/check-release.sh "$version" --local || die "the release check failed, nothing pushed (git checkout . to undo)"
 
 git add relay_tracking.php CHANGELOG.md
