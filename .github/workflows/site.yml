@@ -1,0 +1,98 @@
+# The website (site/) on GitHub Pages: p6g9yhk6.github.io/roundcube-relay_tracking/
+# Published after ci passed on a release tag (this runs on main, the only branch GitHub lets publish to Pages by
+# default, which a workflow started by the tag itself couldn't do), or by hand. A push to main that touches the site
+# builds and tests it without publishing. The repo variable PUBLISH_SITE=false stops publishing.
+name: site
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'egg.js'
+      - 'docs/social-preview.png'
+      - 'scripts/site-build.mjs'
+      - 'tests/browser/site_test.mjs'
+      - '.github/workflows/site.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  # only the latest push matters, but a publish is never cut short
+  group: site-${{ github.event_name == 'push' && 'push' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      !startsWith(github.event.workflow_run.head_branch, 'main') &&
+      !startsWith(github.event.workflow_run.head_branch, 'dependabot/'))
+    outputs:
+      publish: ${{ steps.what.outputs.publish }}
+    steps:
+      - name: Release tag or not
+        id: what
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD: ${{ github.event.workflow_run.head_branch }}
+          PUBLISH_SITE: ${{ vars.PUBLISH_SITE }}
+        run: |
+          publish=false
+          if [ "$EVENT" = workflow_dispatch ]; then publish=true; fi
+          # ci on a version tag (other branches end up here too: they only build)
+          if [ "$EVENT" = workflow_run ] && [[ "$HEAD" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then publish=true; fi
+          if [ "$PUBLISH_SITE" = false ]; then publish=false; fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Publish: $publish ($EVENT ${HEAD:-})" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: node scripts/site-build.mjs _site
+
+      - name: Test the built site in headless Chrome (axe-core, no outside requests, 404)
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: node tests/browser/site_test.mjs _site | tee -a "$RUNNER_TEMP/tests.log"
+
+      - name: Summary
+        if: always()
+        run: scripts/test-summary.sh "Website" "$RUNNER_TEMP/tests.log"
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+          # .well-known/security.txt is a hidden folder
+          include-hidden-files: true
+
+  publish:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,325 @@
+/* relay_tracking website. System fonts, no outside requests. Themes: the system's, or light / dark from the button
+   (data-theme on <html>, for this visit only). Colours keep 4.5:1 contrast in both. */
+:root {
+    --bg: #fbfcfb;
+    --fg: #1d2a2e;
+    --muted: #47575c;
+    --card: #fff;
+    --line: #d9e2df;
+    --accent: #18794e;
+    --accent-strong: #11613e;
+    --accent-soft: #dcefe5;
+    --on-accent: #fff;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        --bg: #0f1c17;
+        --fg: #e3eee9;
+        --muted: #a9bdb5;
+        --card: #16261f;
+        --line: #2a3d35;
+        --accent: #3dd68c;
+        --accent-strong: #3dd68c;
+        --accent-soft: #1c3a2c;
+        --on-accent: #0c1a14;
+        color-scheme: dark;
+    }
+}
+:root[data-theme='dark'] {
+    --bg: #0f1c17;
+    --fg: #e3eee9;
+    --muted: #a9bdb5;
+    --card: #16261f;
+    --line: #2a3d35;
+    --accent: #3dd68c;
+    --accent-strong: #3dd68c;
+    --accent-soft: #1c3a2c;
+    --on-accent: #0c1a14;
+    color-scheme: dark;
+}
+@media (prefers-contrast: more) {
+    :root {
+        --muted: var(--fg);
+        --line: var(--fg);
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+html {
+    scroll-behavior: smooth;
+}
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font:
+        17px/1.6 system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        'Noto Sans',
+        sans-serif;
+}
+a {
+    color: var(--accent-strong);
+    text-underline-offset: 3px;
+}
+a:focus-visible,
+button:focus-visible,
+main:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+main:focus:not(:focus-visible) {
+    outline: none;
+}
+code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 10;
+    padding: 0.6rem 1rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: 0.4rem;
+}
+.skip:focus {
+    top: 1rem;
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0.9rem 1.25rem;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    color: var(--fg);
+    text-decoration: none;
+    min-height: 44px;
+}
+.top nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.2rem;
+    margin-left: auto;
+}
+.top nav a {
+    color: var(--fg);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+.theme {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--fg);
+    cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+}
+.theme svg {
+    width: 20px;
+    height: 20px;
+}
+
+main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 1.25rem 3rem;
+}
+section {
+    padding: 2.5rem 0;
+}
+h1 {
+    text-wrap: balance;
+    font-size: clamp(2.1rem, 5vw, 3.3rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
+}
+h2 {
+    font-size: 1.7rem;
+    margin: 0 0 1rem;
+}
+h3 {
+    font-size: 1.1rem;
+    margin: 0 0 0.4rem;
+}
+
+.hero {
+    display: grid;
+    gap: 2rem;
+    padding-top: 2rem;
+}
+.hero-text {
+    max-width: 48rem;
+}
+.lead {
+    font-size: 1.12rem;
+    color: var(--muted);
+}
+.install {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.4rem 0 1rem;
+}
+.install code {
+    padding: 0.6rem 0.9rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+}
+.copy,
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--fg);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+.copied {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.shot {
+    margin: 0;
+}
+.shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.8rem;
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 50px rgba(20, 40, 45, 0.16);
+}
+.shot.wide {
+    margin-top: 2rem;
+}
+
+.news {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 0.8rem;
+    padding: 1.5rem 1.75rem;
+    margin: 1rem 0;
+}
+.news h2 {
+    font-size: 1.3rem;
+    margin: 0;
+}
+.date {
+    color: var(--muted);
+    margin: 0.2rem 0 0.4rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1rem;
+}
+.grid article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    padding: 1.2rem 1.3rem;
+}
+.grid p {
+    margin: 0;
+    color: var(--muted);
+}
+.tag {
+    display: inline-block;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.steps {
+    padding-left: 1.3rem;
+}
+.steps li {
+    margin-bottom: 0.5rem;
+}
+.links {
+    columns: 2 16rem;
+    padding-left: 1.2rem;
+}
+.links li {
+    margin-bottom: 0.3rem;
+}
+
+footer {
+    border-top: 1px solid var(--line);
+    text-align: center;
+    padding: 2rem 1.25rem 2.5rem;
+    color: var(--muted);
+}
+footer p {
+    margin: 0.3rem 0;
+}
+.small {
+    font-size: 0.9rem;
+}
+
+@media (max-width: 56rem) {
+    .top nav {
+        display: none;
+    }
+    .theme {
+        margin-left: auto;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+@media (forced-colors: active) {
+    .button.primary,
+    .tag {
+        border: 1px solid CanvasText;
+    }
+}

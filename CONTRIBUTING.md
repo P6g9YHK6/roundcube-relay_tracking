@@ -18,6 +18,7 @@ php tests/php/plugin_test.php           # must pass
 tests/collector/collector_test.sh       # if you touched the collector or a driver
 node tests/js/box_test.js               # if you touched the tracking box
 node tests/browser/box_page_test.mjs    # same, in Chrome: keyboard, dark mode, phone width, axe-core
+node scripts/site-build.mjs && node tests/browser/site_test.mjs   # if you touched site/
 npx prettier --check .                  # must pass
 ```
 

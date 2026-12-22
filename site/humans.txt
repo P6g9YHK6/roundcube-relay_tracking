@@ -1,0 +1,11 @@
+/* TEAM */
+Maintainer: P6g9YHK6
+Site: https://github.com/P6g9YHK6
+
+/* THANKS */
+Roundcube: https://roundcube.net
+IP geolocation and owners: DB-IP, https://db-ip.com (CC BY 4.0)
+
+/* SITE */
+Last update: {{DATE}}
+Standards: HTML, CSS, no cookies, no tracking

@@ -15,6 +15,8 @@ TEM, MailerSend, Amazon SES, Resend.
 Without a relay, or next to one, Roundcube can also track opens and clicks itself
 ([self tracking](#self-tracking-optional)).
 
+**[See it on the website](https://p6g9yhk6.github.io/roundcube-relay_tracking/)**
+
 ![A sent mail in Roundcube with the tracking box open: a stepper per recipient (Sent, Delivered, Opened, Clicked) and the first recipient's timeline, where an automatic open by Apple's proxy is marked in amber, the first real open is a green "First opening" tag and each row shows the IP's town and network owner](docs/screenshot-tracking.png)
 
 ![The same box in dark mode on a mail with problems, opened by itself with a red border: a hard bounce with the server's "User unknown" reply and a contact the relay blocked](docs/screenshot-problems-dark.png)
@@ -350,6 +352,10 @@ branch is on DB-IP's latest release.
 
 The screenshots, the social preview and the website's pictures come from `node scripts/media/capture.mjs`, which
 draws the real box with made-up demo data.
+
+The [website](https://p6g9yhk6.github.io/roundcube-relay_tracking/) is `site/`, built by `node scripts/site-build.mjs`
+(version and "What's new" from `CHANGELOG.md`) and tested with `node tests/browser/site_test.mjs`;
+[site.yml](.github/workflows/site.yml) publishes it after each release.
 
 ## To do
 

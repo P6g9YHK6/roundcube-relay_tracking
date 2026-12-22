@@ -1,7 +1,7 @@
 // relay_tracking: every picture of the project, from the real tracking box (relay_tracking.js and its CSS) with
 // made-up demo data, in headless Chrome. Same page as the browser test (tests/browser/harness.mjs).
 //   npm ci && node scripts/media/capture.mjs        (CHROME=/path/to/chrome if it is not found)
-// Writes the README screenshots and the social preview to docs/, and the website's pictures to site/img/.
+// Writes the README screenshots and the social preview to docs/, and the website's pictures and icon to site/img/.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtures, page, launch, root } from '../../tests/browser/harness.mjs';
@@ -37,6 +37,7 @@ try {
         for (const f of files) {
             await tab.screenshot({
                 path: f,
+                // same 2x size for the site, which shows them about 1100 px wide
                 clip,
                 type: f.endsWith('.webp') ? 'webp' : 'png',
                 quality: f.endsWith('.webp') ? 90 : undefined,
@@ -89,6 +90,17 @@ try {
     </body></html>`);
     await tab.screenshot({ path: path.join(docs, 'social-preview.png') });
     console.log('wrote docs/social-preview.png');
+
+    // apple-touch-icon (180x180, no transparency) from the site's SVG icon
+    const icon = fs.readFileSync(path.join(root, 'site', 'favicon.svg'), 'utf8');
+    await tab.setViewport({ width: 180, height: 180, deviceScaleFactor: 1 });
+    await tab.setContent(
+        '<body style="margin:0;background:#fff;display:grid;place-items:center;width:180px;height:180px">' +
+            icon.replace('<svg ', '<svg width="150" height="150" ') +
+            '</body>',
+    );
+    await tab.screenshot({ path: path.join(img, 'apple-touch-icon.png') });
+    console.log('wrote site/img/apple-touch-icon.png');
     await tab.close();
 } finally {
     await browser.close();

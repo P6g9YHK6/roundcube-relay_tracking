@@ -1,0 +1,13 @@
+# relay_tracking
+
+> Roundcube plugin (PHP 7.3+, Roundcube 1.6+, Elastic skin) that shows per recipient delivery tracking (sent,
+> delivered, opened, clicked, bounced, spam, unsubscribed) above every sent mail, for mail sent through a transactional
+> SMTP relay, or with Roundcube's own open pixel and links. GPL-3.0-or-later.
+
+- [README](https://github.com/P6g9YHK6/roundcube-relay_tracking/blob/main/README.md): installation, settings, relays,
+  data format, privacy
+- [Collector](https://github.com/P6g9YHK6/roundcube-relay_tracking/tree/main/collectors): the server-side script that
+  reads the relay's API, one driver per relay
+- [Data format v1](https://github.com/P6g9YHK6/roundcube-relay_tracking#data-format-v1): the JSON files the plugin reads
+- [Changelog](https://github.com/P6g9YHK6/roundcube-relay_tracking/blob/main/CHANGELOG.md)
+- [Packagist](https://packagist.org/packages/p6g9yhk6/relay_tracking): `composer require p6g9yhk6/relay_tracking`

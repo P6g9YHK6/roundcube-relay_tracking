@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>relay_tracking: delivery tracking for Roundcube</title>
+        <meta
+            name="description"
+            content="Roundcube plugin that shows, above every sent mail, whether each recipient got it, opened it, clicked or bounced, for mail sent through Brevo, Postmark, Mailgun, SendGrid, Amazon SES and other SMTP relays."
+        />
+        <link rel="canonical" href="https://p6g9yhk6.github.io/roundcube-relay_tracking/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="relay_tracking" />
+        <meta property="og:title" content="relay_tracking: delivery tracking for Roundcube" />
+        <meta
+            property="og:description"
+            content="See who got your mail, opened it and clicked, right above the mail in Roundcube. For Brevo, Postmark, Mailgun, SendGrid, Amazon SES and more."
+        />
+        <meta property="og:url" content="https://p6g9yhk6.github.io/roundcube-relay_tracking/" />
+        <meta
+            property="og:image"
+            content="https://p6g9yhk6.github.io/roundcube-relay_tracking/img/social-preview.png"
+        />
+        <meta property="og:image:width" content="1280" />
+        <meta property="og:image:height" content="640" />
+        <meta
+            property="og:image:alt"
+            content="relay_tracking: delivery tracking for Roundcube, next to the tracking box of a sent mail"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+        <meta name="theme-color" content="#18794e" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0f1c17" media="(prefers-color-scheme: dark)" />
+        <link rel="stylesheet" href="style.css" />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "SoftwareApplication",
+                "name": "relay_tracking",
+                "applicationCategory": "CommunicationApplication",
+                "operatingSystem": "Roundcube 1.6+, PHP 7.3+",
+                "softwareVersion": "{{VERSION}}",
+                "license": "https://spdx.org/licenses/GPL-3.0-or-later.html",
+                "url": "https://p6g9yhk6.github.io/roundcube-relay_tracking/",
+                "downloadUrl": "https://packagist.org/packages/p6g9yhk6/relay_tracking",
+                "codeRepository": "https://github.com/P6g9YHK6/roundcube-relay_tracking",
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+            }
+        </script>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
+        <header class="top">
+            <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /> relay_tracking</a>
+            <nav aria-label="Main">
+                <a href="#features">Features</a>
+                <a href="#how">How it works</a>
+                <a href="#privacy">Privacy</a>
+                <a href="https://github.com/P6g9YHK6/roundcube-relay_tracking">GitHub</a>
+            </nav>
+            <button class="theme" type="button" aria-label="Theme: automatic" title="Theme: automatic">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+                </svg>
+            </button>
+        </header>
+
+        <main id="main" tabindex="-1">
+            <section class="hero">
+                <div class="hero-text">
+                    <h1>Who got your mail, who read it.</h1>
+                    <p class="lead">
+                        A Roundcube plugin that shows, above every sent mail, whether each recipient got it, opened it,
+                        clicked or bounced. For mail sent through a transactional relay: Brevo, Postmark, Mailgun,
+                        SendGrid, Mailjet, Lettermint, SMTP2GO, Scaleway TEM, MailerSend, Amazon SES, Resend. Or tracked
+                        by Roundcube itself.
+                    </p>
+                    <div class="install">
+                        <code id="cmd">composer require p6g9yhk6/relay_tracking</code>
+                        <button type="button" class="copy" data-copy="cmd">Copy</button>
+                        <span class="copied" role="status" aria-live="polite"></span>
+                    </div>
+                    <p class="buttons">
+                        <a class="button primary" href="https://packagist.org/packages/p6g9yhk6/relay_tracking"
+                            >Get it on Packagist</a
+                        >
+                        <a class="button" href="https://github.com/P6g9YHK6/roundcube-relay_tracking#quick-start"
+                            >Quick start</a
+                        >
+                    </p>
+                </div>
+                <figure class="shot">
+                    <picture>
+                        <img
+                            src="img/tracking-light.webp"
+                            width="2296"
+                            height="1856"
+                            alt="A sent mail in Roundcube with the tracking box open: Sent, Delivered, Opened and Clicked for each recipient, and a timeline where an automatic open by Apple's proxy is in amber, the first real open is a green First opening tag and each row shows the IP's town and owner"
+                        />
+                    </picture>
+                </figure>
+            </section>
+
+            <section class="news" aria-labelledby="news-title">
+                <h2 id="news-title">Version <span class="version">{{VERSION}}</span></h2>
+                <p class="date">Released {{DATE}}. What's new:</p>
+                <ul id="changes">
+                    {{CHANGES}}
+                </ul>
+                <p>
+                    <a href="https://github.com/P6g9YHK6/roundcube-relay_tracking/blob/main/CHANGELOG.md"
+                        >All changes</a
+                    >
+                </p>
+            </section>
+
+            <section id="features" aria-labelledby="features-title">
+                <h2 id="features-title">What you see</h2>
+                <div class="grid">
+                    <article>
+                        <h3>A box above every sent mail</h3>
+                        <p>
+                            Delivered, opened and clicked, for all recipients at a glance. It opens by itself when
+                            something went wrong.
+                        </p>
+                    </article>
+                    <article>
+                        <h3>Each recipient, step by step</h3>
+                        <p>
+                            Sent, Delivered, Opened, Clicked with dates and counts. Bounces, blocked contacts, spam
+                            complaints and unsubscribes in red.
+                        </p>
+                    </article>
+                    <article>
+                        <h3>The whole timeline</h3>
+                        <p>
+                            Every event with its time, the clicked link or the bounce reason. The first real open is
+                            tagged
+                            <span class="tag">First opening</span>, like in Brevo's logs.
+                        </p>
+                    </article>
+                    <article>
+                        <h3>Proxies and retries told apart</h3>
+                        <p>
+                            Opens by Apple's or Proton's image proxies are marked as automatic, since only a click
+                            proves a read. A greylisting delay followed by a delivery is a retry, not a problem.
+                        </p>
+                    </article>
+                    <article>
+                        <h3>Where, and whose network</h3>
+                        <p>
+                            Optional: the town and network owner of each IP, looked up on your server from DB-IP's free
+                            data, never sent anywhere.
+                        </p>
+                    </article>
+                    <article>
+                        <h3>Fits Roundcube</h3>
+                        <p>
+                            Elastic skin, light and dark mode, the user's own date format and timezone, English and
+                            French, usable with the keyboard alone.
+                        </p>
+                    </article>
+                </div>
+                <figure class="shot wide">
+                    <img
+                        src="img/problems-dark.webp"
+                        width="2296"
+                        height="1402"
+                        loading="lazy"
+                        alt="The tracking box in dark mode on a mail with problems, open by itself with a red border: a hard bounce with the server's User unknown reply and a contact the relay blocked"
+                    />
+                </figure>
+            </section>
+
+            <section id="how" aria-labelledby="how-title">
+                <h2 id="how-title">How it works</h2>
+                <ol class="steps">
+                    <li>
+                        <strong>Roundcube holds no relay key.</strong> A small collector on your server, with the key,
+                        reads the relay's events every few minutes.
+                    </li>
+                    <li>
+                        It writes them as JSON files to a folder Roundcube can only read, and keeps them after the relay
+                        drops them.
+                    </li>
+                    <li>The plugin matches them to the mail you open, by its Message-ID, and draws the box.</li>
+                </ol>
+                <p>
+                    No relay? With
+                    <a href="https://github.com/P6g9YHK6/roundcube-relay_tracking#self-tracking-optional"
+                        >self tracking</a
+                    >, Roundcube adds its own open pixel and tracked links to the mails you choose, and needs no
+                    collector at all.
+                </p>
+            </section>
+
+            <section id="privacy" aria-labelledby="privacy-title">
+                <h2 id="privacy-title">Privacy</h2>
+                <p>
+                    Opens and clicks are tracked by the relay, or by Roundcube itself only on mail the sender chose to
+                    track. IP addresses are only kept if you turn it on, and their towns and owners are looked up
+                    locally. Everything stays on your server: the plugin calls no outside service.
+                </p>
+                <p>
+                    This website sets no cookies and loads nothing from other sites. Its only outside call asks GitHub
+                    for the newest release.
+                </p>
+            </section>
+
+            <section aria-labelledby="links-title">
+                <h2 id="links-title">Links</h2>
+                <ul class="links">
+                    <li><a href="https://github.com/P6g9YHK6/roundcube-relay_tracking">Source code on GitHub</a></li>
+                    <li>
+                        <a href="https://github.com/P6g9YHK6/roundcube-relay_tracking#usage"
+                            >Installation and settings</a
+                        >
+                    </li>
+                    <li>
+                        <a href="https://github.com/P6g9YHK6/roundcube-relay_tracking/issues/new/choose"
+                            >Report a problem</a
+                        >
+                    </li>
+                    <li>
+                        <a href="https://github.com/P6g9YHK6/roundcube-relay_tracking/security/policy"
+                            >Security policy</a
+                        >
+                    </li>
+                    <li>
+                        <a href="https://github.com/P6g9YHK6/roundcube-relay_tracking/blob/main/ACCESSIBILITY.md"
+                            >Accessibility</a
+                        >
+                    </li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p><i>Sent, delivered, opened, clicked: baton passed, stopwatch stopped.</i></p>
+            <p class="small">
+                <span data-egg>relay_tracking <span class="version">{{VERSION}}</span></span> ·
+                <a href="https://github.com/P6g9YHK6/roundcube-relay_tracking/blob/main/LICENSE">GPL-3.0-or-later</a> ·
+                IP data by <a href="https://db-ip.com">DB-IP</a>
+            </p>
+        </footer>
+        <script src="site.js" defer></script>
+        <script src="latest.js" defer></script>
+        <script src="egg.js" defer></script>
+    </body>
+</html>

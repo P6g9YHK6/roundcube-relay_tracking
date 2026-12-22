@@ -1,7 +1,8 @@
 # Accessibility
 
 relay_tracking should work for everyone, whether you see, hear, touch or type differently. The aim is
-[WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA for the tracking box it adds to Roundcube. Nobody has certified it;
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA for the tracking box it adds to Roundcube and for the
+[website](https://p6g9yhk6.github.io/roundcube-relay_tracking/). Nobody has certified it;
 what's below is what the project tests itself.
 
 ## What works
@@ -14,6 +15,9 @@ what's below is what the project tests itself.
 - The box and each timeline button say whether they are open (`aria-expanded`), and the box is a labelled region
 - States are never shown by colour alone: every step and event has its name ("Hard bounce", "First opening",
   "Opened \*" with its explanation below the box)
+- The website passes the same axe-core checks in light, dark and at phone width, its 404 page included
+  (`tests/browser/site_test.mjs`). It has a skip link, follows the system's theme or the one picked with its button,
+  follows `prefers-contrast` and forced colours, and its buttons are at least 44 px
 - The box follows Roundcube's own text size, font and light or dark mode; its only animation (the arrow) stops when
   the system asks for reduced motion
 
