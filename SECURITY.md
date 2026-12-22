@@ -24,4 +24,8 @@ Things that matter most:
   belongs to)
 - IP lookups sending recipient data anywhere the user didn't enable
 
-Out of scope: what the relays themselves record, and bugs in Roundcube or the relays (report those upstream).
+Out of scope: what the relays themselves record (their pixel and rewritten links, turned off at the relay), and bugs in
+Roundcube or the relays, which can't be fixed here (report those upstream). Attacks that need the collector's
+settings file or Roundcube's config to be writable: whoever can write them can already run code on the server.
+
+🐤
