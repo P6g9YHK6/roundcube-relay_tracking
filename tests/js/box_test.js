@@ -175,6 +175,12 @@ check(
 );
 check('one row for all the recipients', text(doc, '.rt-email').join('|') === 'a@x.test, b@x.test');
 check('automatic open marked', text(doc, '.rt-row-auto .rt-ev')[0] === 'Opened *');
+check('first real open marked', text(doc, '.rt-row-first .rt-ev').join('|') === 'First opening');
+check(
+    'later opens stay plain',
+    text(doc, '.rt-row-ok .rt-ev').join('|') === 'Sent|Opened|Clicked',
+    text(doc, '.rt-row-ok .rt-ev').join('|'),
+);
 check(
     'self tracking note',
     text(doc, '.rt-note').some((t) => t.startsWith('Tracked by Roundcube')),

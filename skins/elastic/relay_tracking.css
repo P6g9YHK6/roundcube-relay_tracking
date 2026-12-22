@@ -334,6 +334,16 @@
     white-space: nowrap;
 }
 
+/* first real open: a green tag, like Brevo's "First opening" */
+#rt-track .rt-row-first .rt-ev span {
+    display: inline-block;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--rt-ok) 16%, transparent);
+    color: var(--rt-ok);
+    font-weight: 600;
+}
+
 #rt-track .rt-row-auto {
     color: var(--rt-auto);
 }

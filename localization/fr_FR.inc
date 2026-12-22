@@ -12,6 +12,7 @@ $labels['sum_issues'] = '$n problème(s)';
 $labels['ev_sent'] = 'Envoyé';
 $labels['ev_delivered'] = 'Délivré';
 $labels['ev_opened'] = 'Ouvert';
+$labels['ev_first_open'] = 'Première ouverture';
 $labels['ev_click'] = 'clic';
 $labels['ev_clicks'] = 'clics';
 $labels['ev_hard_bounce'] = 'Rebond définitif';

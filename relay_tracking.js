@@ -86,7 +86,7 @@
 
     // Every event becomes one timeline row, in date order (events come sorted from the collector). ev[2] is the link
     // (click) or reason (bounce), ev[3] the IP when the collector includes it (INCLUDE_IP=1).
-    // Row kinds: ok, auto (automatic open, not a read), retried (temporary failure before a delivery), bad (problem).
+    // Row kinds: ok, first (first real open), auto (automatic open, not a read), retried (temporary failure before a delivery), bad (problem).
     function analyse(events) {
         var a = { opens: 0, auto_opens: 0, clicks: 0, problems: [], rows: [] },
             delivered_t = 0;
@@ -113,7 +113,12 @@
                     a.auto_opens++;
                 } else {
                     a.opens++;
-                    a.first_open = a.first_open || d;
+                    if (!a.first_open) {
+                        // the first real open gets its own row style, like Brevo's "First opening"
+                        a.first_open = d;
+                        row.k = 'first_open';
+                        row.kind = 'first';
+                    }
                     a.last_open = d;
                 }
             } else if (t === 'clicked') {
@@ -202,6 +207,10 @@
             var tr = el('tr', 'rt-row-' + x.kind),
                 ev = el('td', 'rt-ev', label('ev_' + x.k) + (x.kind === 'auto' ? ' *' : ''));
             if (x.kind === 'auto') ev.title = label('auto_open');
+            if (x.kind === 'first') {
+                ev.textContent = '';
+                ev.appendChild(el('span', null, label('ev_first_open')));
+            }
             tr.appendChild(el('td', 'rt-time', fmt(x.d)));
             tr.appendChild(ev);
             if (with_detail) tr.appendChild(el('td', 'rt-detail', x.detail));

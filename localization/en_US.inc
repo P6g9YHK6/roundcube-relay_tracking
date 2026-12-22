@@ -12,6 +12,7 @@ $labels['sum_issues'] = '$n issue(s)';
 $labels['ev_sent'] = 'Sent';
 $labels['ev_delivered'] = 'Delivered';
 $labels['ev_opened'] = 'Opened';
+$labels['ev_first_open'] = 'First opening';
 $labels['ev_click'] = 'click';
 $labels['ev_clicks'] = 'clicks';
 $labels['ev_hard_bounce'] = 'Hard bounce';
