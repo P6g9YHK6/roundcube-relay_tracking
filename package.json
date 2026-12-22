@@ -1,0 +1,18 @@
+{
+    "name": "relay-tracking-dev",
+    "private": true,
+    "description": "Test and media tools for the relay_tracking Roundcube plugin (not part of the plugin)",
+    "license": "GPL-3.0-or-later",
+    "scripts": {
+        "test:box": "node tests/js/box_test.js",
+        "test:browser": "node tests/browser/box_page_test.mjs",
+        "media": "node scripts/media/capture.mjs",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "axe-core": "4.14.1",
+        "jsdom": "24.1.3",
+        "prettier": "3.3.3",
+        "puppeteer-core": "26.3.0"
+    }
+}

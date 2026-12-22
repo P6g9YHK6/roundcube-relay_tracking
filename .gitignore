@@ -1,3 +1,4 @@
 config.inc.php
 collectors/*.conf
 collectors/*/*.conf
+node_modules/
