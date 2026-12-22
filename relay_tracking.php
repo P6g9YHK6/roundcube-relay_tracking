@@ -117,6 +117,7 @@ class relay_tracking extends rcube_plugin
         }
         $this->include_stylesheet($this->local_skin_path() . '/relay_tracking.css');
         $this->include_script('relay_tracking.js');
+        $this->include_script('egg.js');
         $this->add_hook('message_load', [$this, 'message_env']);
     }
 
@@ -387,6 +388,8 @@ class relay_tracking extends rcube_plugin
             // Before that delay: "pending" (Brevo publishes events up to 1-2 h after sending)
             'untracked' => $none && !$expired && $h->timestamp && $generated > $h->timestamp + $wait,
             'days' => $since && $generated ? max(1, (int) floor(($generated - $since) / 86400)) : $days,
+            // shown small at the bottom of the box (seven quick taps on it: egg.js)
+            'version' => self::info()['version'],
         ]);
         $this->add_texts('localization/', true);
 

@@ -42,7 +42,8 @@ function dates(recipients) {
     return out;
 }
 function msg(m) {
-    return Object.assign({ lag: '1-2 h', known: true, days: 90, hosts: {}, dates: dates(m.recipients) }, m);
+    const version = read('relay_tracking.php').match(/'version' => '([0-9.]+)'/)[1];
+    return Object.assign({ lag: '1-2 h', known: true, days: 90, hosts: {}, dates: dates(m.recipients), version }, m);
 }
 
 export const fixtures = {
@@ -152,6 +153,7 @@ export function page(m, theme = 'light') {
   };
 </script>
 <script>${read('relay_tracking.js')}</script>
+<script>${read('egg.js')}</script>
 <script>window.__listeners.forEach(function (fn) { fn(); });</script>
 </body>
 </html>`;

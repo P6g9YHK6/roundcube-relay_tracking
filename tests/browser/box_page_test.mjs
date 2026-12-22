@@ -117,6 +117,44 @@ try {
         check(name + ': no script error', !tab.errors.length, tab.errors.join('; '));
         await tab.close();
     }
+    // the easter egg: seven quick taps on the version, a mail runs the relay, Esc puts the page back
+    tab = await open(fixtures.relay, 'light');
+    await tab.click('#rt-track .rt-head');
+    const tapVersion = async (n) => {
+        for (let i = 0; i < n; i++) await tab.click('#rt-track .rt-version', { delay: 10 });
+    };
+    await tapVersion(6);
+    check('six taps on the version do nothing', !(await tab.$('.rt-egg')));
+    await new Promise((r) => setTimeout(r, 700));
+    await tapVersion(7);
+    const egg = await tab.$('.rt-egg');
+    check('seven quick taps on the version start the relay race', !!egg);
+    check(
+        'the race is hidden from screen readers',
+        (await tab.evaluate(() => document.querySelector('.rt-egg').getAttribute('aria-hidden'))) === 'true',
+    );
+    const done = await tab
+        .waitForFunction(() => /Clicked in [0-9.]+ s/.test(document.querySelector('.rt-egg small').textContent), {
+            timeout: 9000,
+        })
+        .then(() => true)
+        .catch(() => false);
+    check('the first mail runs to Clicked by itself, against the stopwatch', done);
+    await tab.mouse.click(600, 500);
+    check(
+        'a tap sends another mail',
+        (await tab.evaluate(() => document.querySelector('.rt-egg-foot').textContent)).startsWith('2 sent'),
+        await tab.evaluate(() => document.querySelector('.rt-egg-foot').textContent),
+    );
+    await tab.keyboard.press('Escape');
+    const gone = await tab
+        .waitForFunction(() => !document.querySelector('.rt-egg'), { timeout: 2000 })
+        .then(() => true)
+        .catch(() => false);
+    check('Esc puts the page back', gone);
+    check('the race left no script error', !tab.errors.length, tab.errors.join('; '));
+    await tab.close();
+
     // reduced motion: the arrow of the box turns without animation
     tab = await open(fixtures.relay, 'light');
     await tab.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);

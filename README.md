@@ -6,6 +6,8 @@
 [![Roundcube 1.6+](https://img.shields.io/badge/Roundcube-1.6%2B-37beff)](https://roundcube.net)
 [![License](https://img.shields.io/github/license/P6g9YHK6/roundcube-relay_tracking)](LICENSE)
 
+_Every mail runs a relay. This one holds the stopwatch._
+
 Roundcube plugin: per recipient delivery tracking (delivered, opened, clicked, bounced, spam, unsubscribed) for mail
 sent through a transactional SMTP relay: Brevo, Postmark, Mailgun, SendGrid, Mailjet, Lettermint, SMTP2GO, Scaleway
 TEM, MailerSend, Amazon SES, Resend.
@@ -364,3 +366,5 @@ vulnerability privately, the [code of conduct](CODE_OF_CONDUCT.md) and the
 ## License
 
 GPL-3.0-or-later, like Roundcube (see [LICENSE](LICENSE)). Location data: DB-IP, CC BY 4.0.
+
+<p align="center"><i>Sent, delivered, opened, clicked: baton passed, stopwatch stopped.</i></p>

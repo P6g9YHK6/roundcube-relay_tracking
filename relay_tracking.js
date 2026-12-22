@@ -359,6 +359,12 @@
                 credit.appendChild(a);
                 body.appendChild(credit);
             }
+            // plugin version; seven quick taps on it start the easter egg (egg.js)
+            if (data.version) {
+                var version = el('p', 'rt-note rt-version', 'relay_tracking ' + data.version);
+                version.setAttribute('data-egg', '');
+                body.appendChild(version);
+            }
             body.hidden = true;
             box.appendChild(body);
             head.addEventListener('click', function () {

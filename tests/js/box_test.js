@@ -71,6 +71,7 @@ let doc = render({
     ],
 });
 check('box drawn under the header', !!doc.querySelector('#message-header + #rt-track'));
+check('no version line when the env has none', !doc.querySelector('.rt-version'));
 check('title', text(doc, '.rt-title')[0] === 'Delivery tracking · Brevo', text(doc, '.rt-title')[0]);
 check(
     'summary',
@@ -147,6 +148,7 @@ doc = render({
     self_only: true,
     known: true,
     days: 30,
+    version: '9.9.9',
     hosts: {},
     dates: {},
     recipients: [
@@ -162,6 +164,11 @@ doc = render({
         },
     ],
 });
+check(
+    'version at the bottom, where the easter egg starts',
+    text(doc, '.rt-version[data-egg]')[0] === 'relay_tracking 9.9.9',
+    text(doc, '.rt-version')[0],
+);
 check('self tracking title', text(doc, '.rt-title')[0] === 'Delivery tracking · Roundcube');
 check(
     'self tracking summary counts opens',
