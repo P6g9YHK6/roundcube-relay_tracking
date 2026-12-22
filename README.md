@@ -1,24 +1,38 @@
-# relay_tracking: delivery tracking for Roundcube
+# relay_tracking
 
 [![CI](https://github.com/P6g9YHK6/roundcube-relay_tracking/actions/workflows/ci.yml/badge.svg)](https://github.com/P6g9YHK6/roundcube-relay_tracking/actions/workflows/ci.yml)
 [![Packagist](https://img.shields.io/packagist/v/p6g9yhk6/relay_tracking)](https://packagist.org/packages/p6g9yhk6/relay_tracking)
+[![PHP 7.3+](https://img.shields.io/badge/PHP-7.3%2B-777bb4?logo=php&logoColor=white)](#requirements)
+[![Roundcube 1.6+](https://img.shields.io/badge/Roundcube-1.6%2B-37beff)](https://roundcube.net)
 [![License](https://img.shields.io/github/license/P6g9YHK6/roundcube-relay_tracking)](LICENSE)
 
-Roundcube plugin for mail sent through a **transactional SMTP relay** (Brevo, Postmark, Mailgun, SendGrid, Mailjet,
-Lettermint, SMTP2GO, Scaleway TEM, MailerSend, Amazon SES, Resend): every sent mail shows, per recipient, whether it
-was delivered, opened, clicked, bounced, reported as spam or unsubscribed. Without a relay, or next to one, Roundcube
-can also track opens and clicks itself ([self tracking](#self-tracking-optional)).
+Roundcube plugin: per recipient delivery tracking (delivered, opened, clicked, bounced, spam, unsubscribed) for mail
+sent through a transactional SMTP relay: Brevo, Postmark, Mailgun, SendGrid, Mailjet, Lettermint, SMTP2GO, Scaleway
+TEM, MailerSend, Amazon SES, Resend.
 
-![Tracking box of a sent mail: stepper per recipient and the timeline of the first one, with IP location and owner](docs/screenshot-tracking.png)
+Without a relay, or next to one, Roundcube can also track opens and clicks itself
+([self tracking](#self-tracking-optional)).
 
-![The same box in dark mode on a mail with problems: a hard bounce with its reason and a blocked contact](docs/screenshot-problems-dark.png)
+![A sent mail in Roundcube with the tracking box open: a stepper per recipient (Sent, Delivered, Opened, Clicked) and the first recipient's timeline, where an automatic open by Apple's proxy is marked in amber, the first real open is a green "First opening" tag and each row shows the IP's town and network owner](docs/screenshot-tracking.png)
+
+![The same box in dark mode on a mail with problems, opened by itself with a red border: a hard bounce with the server's "User unknown" reply and a contact the relay blocked](docs/screenshot-problems-dark.png)
+
+## Quick start
+
+1. Install the plugin from Roundcube's folder: `composer require p6g9yhk6/relay_tracking`
+2. On the server, copy the [collector](collectors/) with a settings file for your relay (`RELAY`, `DOMAINS`, the API
+   key file and the folder Roundcube reads), as in [Collector](#3-collector)
+3. Run it every 5 minutes from cron, then open a sent mail: the tracking box is above it
+
+No relay? Turn on [self tracking](#self-tracking-optional) instead of steps 2 and 3.
 
 ## Features
 
 - **Delivery tracking box** above every sent mail: summary for all recipients, opened automatically on a problem.
 - **Stepper per recipient**: Sent > Delivered > Opened > Clicked with dates and counts; bounces, blocked contacts,
   spam complaints and unsubscribes in red.
-- **Timeline per recipient**: one row per event with time, event, detail (clicked link, bounce reason) and IP.
+- **Timeline per recipient**: one row per event with time, event, detail (clicked link, bounce reason) and IP; the
+  first real open is tagged **First opening**, as in Brevo's logs.
 - **Retries and automatic opens kept apart**: a deferral followed by a delivery is a retry, not a problem; opens by
   image proxies (Apple, Proton, ...) are marked as automatic, since only clicks prove a read.
 - **Self tracking** (optional, off by default): without a relay, or next to one, Roundcube itself adds an open pixel
@@ -36,15 +50,15 @@ JSON files to a folder Roundcube only reads. One relay = one subfolder = one set
 has a driver per relay (see [Relays](#relays)). Self tracking needs no key and no collector: Roundcube stores its own
 opens and clicks in its database.
 
-## Requirements
+## Usage
+
+### Requirements
 
 - Roundcube 1.6 or later with the Elastic skin (or a skin derived from it), PHP 7.3 or later.
 - Self tracking: the plugin's two tables in Roundcube's database (MySQL/MariaDB, PostgreSQL or SQLite).
 - Relays, on the server running the collector: bash 4+, curl (7.75+ for Amazon SES), jq 1.6+, flock, GNU date; `dig` for
   reverse DNS, `xz` for owners and locations.
 - Relays: a relay API key allowed to read its events (what each relay needs is in the header of its driver).
-
-## Installation
 
 ### 1. Plugin
 
@@ -129,10 +143,6 @@ Relays keep events for a limited time (Brevo: 90 days). The collector keeps them
 relay's window move to `archive/` in the relay's data folder and stay there forever, unless `KEEP_DAYS` says
 otherwise. A mail's history therefore starts when the collector first ran, and only lasts as long as that folder.
 
-Upgrading from 2.3 and earlier: the old `brevo-collector.sh` keeps working. To move to the new one, copy the files
-as above, add `RELAY=brevo` to the existing settings file and point the cron line at
-`relay-collector.sh <settings file>`; nothing else changes.
-
 ### Self tracking (optional)
 
 Needs no relay and no collector. Create the plugin's tables (Composer does it; by hand, from Roundcube's folder):
@@ -160,6 +170,12 @@ An open within 20 seconds of sending, or from a client that gives no detail abou
 Protection), is marked as automatic: the recipient's provider loading images on receipt, not a reader. A mail keeps at
 most 500 opens and clicks. Upgrading from 2.4 and earlier: nothing to do unless you turn self tracking on, the tables
 are only used then.
+
+### Upgrading
+
+Upgrading from 2.3 and earlier: the old `brevo-collector.sh` keeps working. To move to the new one, copy the files
+as above, add `RELAY=brevo` to the existing settings file and point the cron line at
+`relay-collector.sh <settings file>`; nothing else changes.
 
 ## Configuration
 
@@ -212,68 +228,7 @@ Relay settings (region, project, queue...) are listed at the end of the example 
 The config file is sourced as shell: it must belong to the user running the collector and not be writable by others,
 or the collector refuses to start.
 
-## Troubleshooting
-
-**Mails stay on "pending", or the box says "Tracking data not updated since ..."**: Roundcube only shows what the
-collector wrote, so look at the collector first.
-
-1. Run it by hand: `relay-collector.sh brevo.conf; echo $?`. It prints what is wrong and exits with 1.
-2. `key not readable`: `API_KEY_FILE` does not point to the key (moved, renamed, empty or not readable).
-3. `HTTP 401` or `403`: the relay refuses the key.
-4. No error: check that the cron job runs and that `events.json` in `RELAY_DIR` is recent.
-
-A run reads the whole window of most relays again, so what was missed comes back once it works. Set `ALERT_CMD` to be
-told when the collector keeps failing.
-
-## Privacy
-
-Open and click tracking is done by the relay (tracking pixel, rewritten links); turn it off at the relay if you do not
-want it. The plugin only does it itself with self tracking (`relay_tracking_self`, off by default), on mail the sender
-chose to track; it then keeps the date and type of each open and click, the clicked link, and the IP only with
-`relay_tracking_self_ip`, for `relay_tracking_self_days`. For relays, without `INCLUDE_IP` the data holds only dates,
-event types, clicked links and bounce reasons. IP addresses are the recipients' (or their provider's proxy): personal
-data, so only keep them with a basis for it. Everything a collector writes is kept forever by default: set
-`KEEP_DAYS` to limit it. Owners and locations are looked up locally and never send the IPs anywhere;
-reverse DNS (`IP_LOOKUP`) asks the DNS, and the IP link sends one IP to iplocation.net when clicked. Self tracking looks
-nothing up: its IPs (with `relay_tracking_self_ip`) are shown without location or owner.
-
-## IP owners and locations
-
-The `geoip` branch holds [DB-IP](https://db-ip.com)'s free "IP to ASN Lite" and "IP to City Lite" databases, converted
-by [`tools/dbip-convert.py`](tools/dbip-convert.py) to xz files (about 2.5 MB for the owners, 18 MB for the locations).
-A [daily workflow](.github/workflows/geoip.yml) rebuilds the branch when DB-IP publishes a new month, as a single
-commit. Collectors with `IP_ASN=1` or `IP_GEO=1` check its `VERSION` once a day and download the files they need only
-when it changed; the IPs are searched in them locally.
-
-IP Geolocation by DB-IP, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the tracking box credits
-it wherever an owner or a location is shown.
-
-## Data format (v1)
-
-What a collector writes to `<relay_tracking_dir>/<id>/` (`id`: `[a-z0-9_-]{1,32}`), atomically (temporary file, then
-rename), folder `755` and files `644`:
-
-| File          | Content                                                                                                                                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `relay.json`  | `{"format": 1, "id", "name", "domains": [..], "capabilities": [..], "lag", "events_days", "headers"?: {..}}`                                                                                             |
-| `events.json` | `{"generated", "days", "since"?, "archive"?, "messages": {"<Message-ID>": {"<recipient>": [[date, type, extra?, ip?], ...]}}, "hosts"?: {"<ip>": {"rdns", "provider", "country"?, "region"?, "city"?}}}` |
-
-- `capabilities`: `events` (required), `opens`, `clicks`.
-- `headers`: headers the plugin adds to each mail sent from the relay's domains, `{message_id}` replaced by the mail's
-  Message-ID; for relays that do not report the Message-ID (names `X-...` only, removed by the relay before delivery).
-- `<Message-ID>`: the header as Roundcube sent it, angle brackets included. Recipient `"*"` = events without a
-  recipient, applied to all of them.
-- `since`: start of the data when the collector could not read the whole `days` window; older mails then show
-  "history unavailable". With `archive: true`, the start of all the data, `archive/` included.
-- `archive/<xx>.jsonl` (with `archive: true`): events older than the `days` window, one JSON object per line,
-  `{"m": Message-ID, "e": recipient, "d": date, "t": type, "l": link, "r": reason, "i": IP, "h"?: host of the IP}`,
-  `m` first; `xx` = the first two hex digits of the MD5 of the Message-ID. Lines are appended, a repeated line counts
-  once.
-- Event types: `sent`, `delivered`, `deferred`, `soft_bounce`, `hard_bounce`, `blocked`, `invalid`, `error`, `opened`,
-  `proxy_open`, `clicked`, `spam`, `unsubscribed`; others are ignored. `extra` = clicked link or bounce reason (`""`
-  when empty but an IP follows). Dates in ISO 8601.
-
-## Relays
+### Relays
 
 | Relay            | Events read from                    | Correlation with the Message-ID         | Opens / clicks | IP                 | Default window               |
 | ---------------- | ----------------------------------- | --------------------------------------- | -------------- | ------------------ | ---------------------------- |
@@ -298,15 +253,113 @@ against sample answers built from it, not yet against real accounts: try one wit
 A new relay needs only a driver: the contract is at the top of
 [`relay-collector.sh`](collectors/relay-collector.sh).
 
-## Tests
+### IP owners and locations
 
-`tests/` holds what the CI runs on every push (see [`ci.yml`](.github/workflows/ci.yml)); each script runs on its
-own too, e.g. `tests/collector/collector_test.sh` or `php tests/php/plugin_test.php`. The plugin is tested against
-small stand-ins for Roundcube's classes with a real SQLite database, the collector with a fixture relay driver and
-fixture DB-IP files. A daily job checks that the geoip branch is on DB-IP's latest release.
+The `geoip` branch holds [DB-IP](https://db-ip.com)'s free "IP to ASN Lite" and "IP to City Lite" databases, converted
+by [`tools/dbip-convert.py`](tools/dbip-convert.py) to xz files (about 2.5 MB for the owners, 18 MB for the locations).
+A [daily workflow](.github/workflows/geoip.yml) rebuilds the branch when DB-IP publishes a new month, as a single
+commit. Collectors with `IP_ASN=1` or `IP_GEO=1` check its `VERSION` once a day and download the files they need only
+when it changed; the IPs are searched in them locally.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a
-vulnerability privately.
+IP Geolocation by DB-IP, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the tracking box credits
+it wherever an owner or a location is shown.
+
+### Data format (v1)
+
+What a collector writes to `<relay_tracking_dir>/<id>/` (`id`: `[a-z0-9_-]{1,32}`), atomically (temporary file, then
+rename), folder `755` and files `644`:
+
+| File          | Content                                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `relay.json`  | `{"format": 1, "id", "name", "domains": [..], "capabilities": [..], "lag", "events_days", "headers"?: {..}}`                                                                                             |
+| `events.json` | `{"generated", "days", "since"?, "archive"?, "messages": {"<Message-ID>": {"<recipient>": [[date, type, extra?, ip?], ...]}}, "hosts"?: {"<ip>": {"rdns", "provider", "country"?, "region"?, "city"?}}}` |
+
+- `capabilities`: `events` (required), `opens`, `clicks`.
+- `headers`: headers the plugin adds to each mail sent from the relay's domains, `{message_id}` replaced by the mail's
+  Message-ID; for relays that do not report the Message-ID (names `X-...` only, removed by the relay before delivery).
+- `<Message-ID>`: the header as Roundcube sent it, angle brackets included. Recipient `"*"` = events without a
+  recipient, applied to all of them.
+- `since`: start of the data when the collector could not read the whole `days` window; older mails then show
+  "history unavailable". With `archive: true`, the start of all the data, `archive/` included.
+- `archive/<xx>.jsonl` (with `archive: true`): events older than the `days` window, one JSON object per line,
+  `{"m": Message-ID, "e": recipient, "d": date, "t": type, "l": link, "r": reason, "i": IP, "h"?: host of the IP}`,
+  `m` first; `xx` = the first two hex digits of the MD5 of the Message-ID. Lines are appended, a repeated line counts
+  once.
+- Event types: `sent`, `delivered`, `deferred`, `soft_bounce`, `hard_bounce`, `blocked`, `invalid`, `error`, `opened`,
+  `proxy_open`, `clicked`, `spam`, `unsubscribed`; others are ignored. `extra` = clicked link or bounce reason (`""`
+  when empty but an IP follows). Dates in ISO 8601.
+
+## Good to know
+
+### Troubleshooting
+
+**Mails stay on "pending", or the box says "Tracking data not updated since ..."**: Roundcube only shows what the
+collector wrote, so look at the collector first.
+
+1. Run it by hand: `relay-collector.sh brevo.conf; echo $?`. It prints what is wrong and exits with 1.
+2. `key not readable`: `API_KEY_FILE` does not point to the key (moved, renamed, empty or not readable).
+3. `HTTP 401` or `403`: the relay refuses the key.
+4. No error: check that the cron job runs and that `events.json` in `RELAY_DIR` is recent.
+
+A run reads the whole window of most relays again, so what was missed comes back once it works. Set `ALERT_CMD` to be
+told when the collector keeps failing.
+
+### Privacy
+
+Open and click tracking is done by the relay (tracking pixel, rewritten links); turn it off at the relay if you do not
+want it. The plugin only does it itself with self tracking (`relay_tracking_self`, off by default), on mail the sender
+chose to track; it then keeps the date and type of each open and click, the clicked link, and the IP only with
+`relay_tracking_self_ip`, for `relay_tracking_self_days`. For relays, without `INCLUDE_IP` the data holds only dates,
+event types, clicked links and bounce reasons. IP addresses are the recipients' (or their provider's proxy): personal
+data, so only keep them with a basis for it. Everything a collector writes is kept forever by default: set
+`KEEP_DAYS` to limit it. Owners and locations are looked up locally and never send the IPs anywhere;
+reverse DNS (`IP_LOOKUP`) asks the DNS, and the IP link sends one IP to iplocation.net when clicked. Self tracking looks
+nothing up: its IPs (with `relay_tracking_self_ip`) are shown without location or owner.
+
+### Limits
+
+- Relays publish events late (Brevo: up to 1-2 hours): until then a mail shows as pending.
+- A mail's history starts when the collector first ran. On Postmark, Mailgun, SendGrid, Mailjet and Lettermint,
+  which need the headers the plugin adds, only mail sent after that is tracked.
+- Opens are a hint, not a proof: image proxies (Apple, Proton...) load the pixel on receipt or hide the reader.
+  Only clicks prove a read.
+- Self tracking sends the same mail to every recipient, so its opens and clicks can't be told apart per recipient.
+
+## Build
+
+There is nothing to compile: the plugin is PHP, one script and one stylesheet, and the collector is bash with jq.
+To try it, install it in a test Roundcube as in [Usage](#usage); self tracking needs no relay.
+
+Tests (each runs on its own; `npm ci` first for the JS ones):
+
+```sh
+tests/consistency_test.sh               # labels, versions, README tables, no em dash
+php tests/php/plugin_test.php           # the plugin against stand-ins for Roundcube, real SQLite
+tests/php/endpoint_test.sh              # open pixel and tracked links over HTTP
+tests/collector/collector_test.sh       # converter and a full collector run with a fixture driver
+tests/sql/schema_test.sh sqlite         # the SQL schemas (also mysql, postgres)
+node tests/js/box_test.js               # the tracking box in jsdom
+node tests/browser/box_page_test.mjs    # the box in Chrome: keyboard, dark mode, phone width, axe-core
+```
+
+[CI](.github/workflows/ci.yml) runs all of them on every change, lints the PHP on 7.3 to 8.4, runs prettier,
+shellcheck, ruff and actionlint, and writes each job's results in the run's summary. A daily job checks that the geoip
+branch is on DB-IP's latest release.
+
+The screenshots, the social preview and the website's pictures come from `node scripts/media/capture.mjs`, which
+draws the real box with made-up demo data.
+
+## To do
+
+- Try the drivers other than Brevo against real accounts (they are tested against sample answers from the relays'
+  documentation).
+- Scaleway TEM and Resend: confirm that their `message_id` is the Message-ID header Roundcube sends.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, [SECURITY.md](SECURITY.md) to report a
+vulnerability privately, the [code of conduct](CODE_OF_CONDUCT.md) and the
+[accessibility statement](ACCESSIBILITY.md).
 
 ## License
 
