@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.9.0 (2026-12-22)
+
+### Features
+
+- Mark the first opening in the timeline like Brevo does
+- Add a website on GitHub Pages, published after each release
+
+### Fixes
+
+- Readable state colours and dimmed text in light and dark mode
+- Show more of the timeline before it scrolls when rows have IP details
+- No arrow animation when the system asks for reduced motion
+
+### Docs
+
+- Add a code of conduct and issue forms, say what is out of scope and why
+- Screenshots and social preview made by a script from the real tracking box
+- Add an accessibility statement and a pull request checklist, explain commits and releases
+- README in the standard layout with a quick start, limits, build and to do
+
+### Dependencies
+
+- bump prettier from 3.3.3 to 3.10.3 in the npm group (#1)
+- bump jsdom from 24.1.3 to 31.3.0 (#2)
+
+### Changes
+
+- add dependabot, security and contributing docs, bump actions
+- keep scheduled workflows enabled when the repo is quiet
+
 ## 2.8.0 (2026-12-02)
 
 - The box says "Tracking data not updated since ..." when the collector has not updated the data for an hour
