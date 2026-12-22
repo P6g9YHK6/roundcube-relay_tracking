@@ -2,34 +2,47 @@
 
 Bug reports, ideas and pull requests are welcome. For anything bigger than a small fix, open an issue first so we can
 agree on the approach. Support for another relay is welcome too: see [Relays](README.md#relays) for what a driver
-needs.
+needs. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
-## Running it
+## Building
 
-Install the plugin into a test Roundcube as described in [Installation](README.md#installation). Self tracking works
-without any relay, which is the quickest way to see the tracking box.
+There is nothing to build: see [Build](README.md#build) in the README to run it in a test Roundcube and to run the
+tests. Self tracking works without any relay, which is the quickest way to see the tracking box.
 
 ## Before opening a pull request
 
-Everything CI runs lives in `tests/` and runs on its own, see [Tests](README.md#tests). The quick ones:
-
 ```bash
-php tests/php/plugin_test.php
-tests/collector/collector_test.sh
-node --check relay_tracking.js
-npx --yes prettier@3.3.3 --check .
+npm ci                                  # test tools: prettier, jsdom, puppeteer-core, axe-core
+tests/consistency_test.sh               # must pass
+php tests/php/plugin_test.php           # must pass
+tests/collector/collector_test.sh       # if you touched the collector or a driver
+node tests/js/box_test.js               # if you touched the tracking box
+node tests/browser/box_page_test.mjs    # same, in Chrome: keyboard, dark mode, phone width, axe-core
+npx prettier --check .                  # must pass
 ```
 
-CI also lints the PHP on 7.3 to 8.4, tests the SQL schemas on every supported database, runs the JS tests with jsdom
-and runs actionlint.
+The browser test also checks [accessibility](ACCESSIBILITY.md): contrast, names for screen readers and keyboard use.
+It needs Chrome or Chromium (`CHROME=/path/to/chrome` if it isn't found). If the box looks different afterwards, run
+`node scripts/media/capture.mjs` and commit the new pictures.
+
+CI also lints the PHP on 7.3 to 8.4, runs the endpoint test, tests the SQL schemas on MySQL, PostgreSQL and SQLite,
+and runs shellcheck, ruff and actionlint; each job writes its results in the run's summary.
+
+## Commits
+
+A type, then one sentence in sentence case that says what changes, for the user where possible: `feat: Mark the first
+opening in the timeline`, `fix: ...`, `docs: ...`. Types: feat, fix, docs, build, ci, test, chore, refactor; `feat!:`
+when someone upgrading has to change something. The changelog and the next version come from them.
 
 ## Releases
 
-1. Add the changes to `CHANGELOG.md`
-2. Tag the version (e.g. `2.4.1`); Packagist picks the tag up
+Done by the maintainer with `scripts/release.sh`: it picks the version from the commit types (git-cliff,
+[`cliff.toml`](cliff.toml)), sets it in `relay_tracking.php`, adds the section to `CHANGELOG.md`, then tags and pushes.
+CI checks the tag (`scripts/check-release.sh`), the release workflow makes the GitHub Release and Packagist picks the
+tag up.
 
 ## Style
 
-- Match the surrounding code; `.prettierrc.json` covers JS, YAML and Markdown
+- Match the surrounding code; `.editorconfig` and `.prettierrc.json` cover the basics
 - Keep pull requests focused on one thing
 - Contributions are under the [GPL-3.0-or-later](LICENSE), same as the rest of the project
