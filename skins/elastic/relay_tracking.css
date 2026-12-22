@@ -241,9 +241,9 @@ html.dark-mode #rt-track {
     font-variant-numeric: tabular-nums;
 }
 
-/* ---------- timeline: one row per event, scrolls after ~18 rows ---------- */
+/* ---------- timeline: one row per event, scrolls after ~18 rows (~8 with IP details) ---------- */
 #rt-track .rt-tl {
-    max-height: 18rem;
+    max-height: 26rem;
     overflow: auto;
     margin: 0.7rem 0 0.2rem;
     border: 1px solid var(--rt-line);
