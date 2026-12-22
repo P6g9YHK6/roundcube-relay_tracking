@@ -21,7 +21,7 @@ used=$( { grep -oP "label\('\K\w+(?='\))" relay_tracking.js
 check 'every label used exists' "$(comm -23 <(echo "$used") <(keys localization/en_US.inc))"
 
 v=$(grep -oP "'version' => '\K[0-9.]+" relay_tracking.php)
-check "CHANGELOG starts with $v" "$(head -5 CHANGELOG.md | grep -q "^## $v " || echo "top entry is not $v")"
+check "CHANGELOG starts with $v" "$(grep -q "^## $v " < <(head -5 CHANGELOG.md) || echo "top entry is not $v")"
 
 drivers=$(cd collectors/relays && ls *.sh | sed 's/\.sh$//' | sort)
 listed=$(grep -oP '^\| `RELAY` +\| required +\| relay: \K.*?(?= *\|$)' README.md | grep -oP '`\K[a-z0-9_-]+' | sort)

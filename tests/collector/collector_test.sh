@@ -28,7 +28,7 @@ xz -T0 "$T"/branch/*.tsv && echo "2026-01 test" > "$T/branch/VERSION"
 
 # ------------------------------------------------------------------ collector
 C="$T/collector"; mkdir -p "$C"
-cp "$ROOT/collectors/relay-collector.sh" "$C/" && cp -r "$ROOT/collectors/relays" "$C/" && cp "$HERE/fixture-driver.sh" "$C/relays/fixture.sh"
+cp "$ROOT/collectors/relay-collector.sh" "$C/" && cp -R "$ROOT/collectors/relays" "$C/" && cp "$HERE/fixture-driver.sh" "$C/relays/fixture.sh"
 echo 'secret-key' > "$T/key"; chmod 600 "$T/key"
 START=$(date +%s)
 conf(){   # extra settings...
