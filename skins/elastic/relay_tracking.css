@@ -5,15 +5,24 @@
 #rt-track {
     --rt-line: rgba(127, 127, 127, 0.22);
     --rt-soft: rgba(127, 127, 127, 0.07);
-    --rt-ok: #30a46c;
-    --rt-bad: #e5484d;
-    --rt-auto: #b08800;
+    /* text contrast of at least 4.5:1 on Elastic's light and dark backgrounds */
+    --rt-ok: #18794e;
+    --rt-bad: #cd2b31;
+    --rt-auto: #946800;
+    --rt-ok-strong: #11613e;
     margin: 0.75rem 0 0;
     border: 1px solid var(--rt-line);
     border-radius: 0.6rem;
     background: rgba(127, 127, 127, 0.03);
     font-size: 0.9rem;
     overflow: hidden;
+}
+
+html.dark-mode #rt-track {
+    --rt-ok: #3dd68c;
+    --rt-bad: #ff6369;
+    --rt-auto: #f0c000;
+    --rt-ok-strong: #3dd68c;
 }
 
 #rt-track.rt-alert {
@@ -147,7 +156,7 @@
 
 #rt-track .rt-none {
     font-size: 0.85rem;
-    opacity: 0.65;
+    opacity: 0.7;
 }
 
 /* ---------- stepper: Sent > Delivered > Opened > Clicked ---------- */
@@ -213,7 +222,7 @@
 }
 
 #rt-track .rt-st-todo .rt-st-label {
-    opacity: 0.45;
+    opacity: 0.7;
     font-weight: 400;
 }
 #rt-track .rt-st-bad .rt-st-label {
@@ -330,7 +339,7 @@
 #rt-track .rt-ip-owner {
     display: block;
     font-size: 0.72rem;
-    opacity: 0.65;
+    opacity: 0.75;
     white-space: nowrap;
 }
 
@@ -339,16 +348,20 @@
     display: inline-block;
     padding: 0 0.45rem;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--rt-ok) 16%, transparent);
-    color: var(--rt-ok);
+    background: color-mix(in srgb, var(--rt-ok) 10%, transparent);
+    color: var(--rt-ok-strong);
     font-weight: 600;
 }
 
 #rt-track .rt-row-auto {
     color: var(--rt-auto);
 }
+/* the amber is already as light as it can be: no extra dimming of the IP details */
+#rt-track .rt-row-auto .rt-ip-owner {
+    opacity: 1;
+}
 #rt-track .rt-row-retried td {
-    opacity: 0.55;
+    opacity: 0.7;
 }
 #rt-track .rt-row-bad .rt-ev {
     color: var(--rt-bad);
