@@ -1,18 +1,45 @@
 version: 2
 
+# PRs on Monday morning, minor and patch updates grouped per ecosystem so a week of bumps is one PR; a major version
+# comes on its own. dependabot-merge.yml merges them once ci passed on them.
 updates:
   - package-ecosystem: composer
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: UTC
     groups:
       composer:
         patterns: ['*']
+        update-types: ['minor', 'patch']
+
+  # test and media tools only (package.json), nothing the plugin ships
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: UTC
+    groups:
+      npm:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+    ignore:
+      # Elastic's icon font is Font Awesome 5, the screenshots must match it
+      - dependency-name: '@fortawesome/fontawesome-free'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: UTC
     groups:
       actions:
         patterns: ['*']
+        update-types: ['minor', 'patch']

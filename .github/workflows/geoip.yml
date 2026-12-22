@@ -18,11 +18,19 @@ permissions:
   # keepalive step below
   actions: write
 
+# publishes the geoip branch: one run at a time, never cut short
+concurrency:
+  group: geoip
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      # the push below sends the token itself
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # GitHub disables scheduled workflows after 60 days without repository activity, which would stop this
       # update and the daily geoip-fresh check. Enabling them through the API resets that timer without a commit.
